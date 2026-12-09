@@ -14,7 +14,6 @@ public class WaitingQueue {
                 (Patient p) -> p.getSeverity().getPriority()
             ).thenComparing(Patient::getArrivalTime)
         );
-
     public synchronized void addPatient(Patient patient) {
         queue.add(patient);
         notifyAll();

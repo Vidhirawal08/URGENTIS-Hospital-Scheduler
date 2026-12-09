@@ -1,11 +1,17 @@
 import allocation.AllocationService;
 import discharge.DischargeService;
+import java.util.Arrays;
 import java.util.Scanner;
+import model.Bed;
+import model.Doctor;
 import model.Patient;
 import model.Severity;
 import patient.PatientService;
 import threading.AllocationWorker;
 import threading.PatientThread;
+import utils.HospitalRecord;
+import utils.PatientFileHandler;
+import utils.PatientStreamService;
 
 public class Main {
 
@@ -14,15 +20,10 @@ public class Main {
         Scanner sc = new Scanner(System.in);
 
         PatientService service = new PatientService();
-
-        // Create Allocation Service
         AllocationService allocationService = new AllocationService();
-
-        // Create Discharge Service
         DischargeService dischargeService =
                 new DischargeService(allocationService);
 
-        // Recover previously waiting patients from database
         for (Patient waitingPatient : service.getAllPatients()) {
 
             if ("WAITING".equalsIgnoreCase(waitingPatient.getStatus())) {
@@ -36,7 +37,6 @@ public class Main {
             }
         }
 
-        // Start Allocation Worker Thread
         Thread worker = new Thread(
                 new AllocationWorker(allocationService)
         );
@@ -60,6 +60,12 @@ public class Main {
             System.out.println("5. Delete Patient");
             System.out.println("6. Discharge Patient");
             System.out.println("7. Exit");
+            System.out.println("8. Patient Reports (Streams)");
+            System.out.println("9. Export Patients to CSV");
+            System.out.println("10. Import Patients from CSV");
+            System.out.println("11. Backup CSV using Byte Streams");
+            System.out.println("12. Read CSV using StreamTokenizer");
+            System.out.println("13. Bounded and Wildcard Generics Demo");
 
             System.out.print("\nEnter your choice: ");
 
@@ -206,6 +212,46 @@ public class Main {
 
                         break;
 
+                    // PATIENT REPORTS AND GENERICS DEMONSTRATION
+                    case 8:
+
+                        new PatientStreamService().showReports(
+                            service.getAllPatients()
+                        );
+                        demonstrateGenerics();
+                        break;
+
+                    // EXPORT PATIENTS TO CSV
+                    case 9:
+
+                        new PatientFileHandler(service).exportPatients();
+                        break;
+
+                    // IMPORT PATIENTS FROM CSV (DOES NOT WRITE TO DATABASE)
+                    case 10:
+
+                        new PatientFileHandler(service).importPatients();
+                        break;
+
+                    // BACK UP PATIENT CSV USING BYTE STREAMS
+                    case 11:
+
+                        new PatientFileHandler(service)
+                            .backupCsvUsingByteStreams();
+                        break;
+
+                    // READ PATIENT CSV USING STREAMTOKENIZER
+                    case 12:
+
+                        new PatientStreamService().readPatientTokens();
+                        break;
+
+                    // BOUNDED AND WILDCARD GENERICS DEMONSTRATION
+                    case 13:
+
+                        demonstrateGenerics();
+                        break;
+
                     default:
 
                         System.out.println("Invalid Choice! Try Again.");
@@ -225,5 +271,35 @@ public class Main {
         } while (choice != 7);
 
         sc.close();
+    }
+
+    private static void demonstrateGenerics() {
+        Patient patient = new Patient(
+            0, "Example Patient", 30, "N/A", Severity.LOW
+        );
+        Doctor doctor = new Doctor(
+            0, "Example Doctor", "General", true
+        );
+        Bed bed = new Bed(
+            0, "Example Bed", "AVAILABLE"
+        );
+
+        HospitalRecord<Patient> patientRecord =
+            new HospitalRecord<>(patient);
+        HospitalRecord<Doctor> doctorRecord =
+            new HospitalRecord<>(doctor);
+        HospitalRecord<Bed> bedRecord =
+            new HospitalRecord<>(bed);
+
+        System.out.println("\n--- GENERICS DEMONSTRATION ---");
+        HospitalRecord.displayRecords(
+            Arrays.<HospitalRecord<?>>asList(
+                patientRecord, doctorRecord, bedRecord
+            )
+        );
+        System.out.println("Generic method example:");
+        patientRecord.displayGeneric(doctor);
+        System.out.println("Bounded generic method example:");
+        patientRecord.displayBounded(patient.getPatientId());
     }
 }

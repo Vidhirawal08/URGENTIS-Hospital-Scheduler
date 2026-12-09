@@ -5,7 +5,7 @@ import model.Patient;
 import model.Severity;
 
 import java.sql.*;
-import java.util.ArrayList;
+import java.util.*;
 //vidhi(2510990452)
 public class PatientDAO {
 

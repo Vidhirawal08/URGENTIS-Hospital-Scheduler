@@ -5,3 +5,8 @@ target/
 .idea/
 .DS_Store
 Thumbs.db
+patients.csv
+sources.txt
+*.class
+out/
+bin/
